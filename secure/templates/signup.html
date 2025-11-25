@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Inscription{% endblock %}
+
+{% block extra_css %}
+<!-- Font Awesome pour les icônes -->
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1CmYBtsz6ujjO0I+1TBRwrR1xZyukp+4YkYlDkq1e2x6D/UPf0rZk+PdxDW1nD3u7F+hfFbdT+PMy91b7k+Vg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+    body {
+        background: #1a2f72; 
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .auth-box {
+        width: 420px;
+        padding: 35px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.20);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.35);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        animation: fadeIn 0.8s ease;
+    }
+
+    .auth-title {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        position: relative;
+        margin-top: 18px;
+    }
+
+    .input-group i {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        color: #0d1b4b;
+        opacity: 0.8;
+        font-size: 1rem;
+    }
+
+    .auth-input, select.auth-input {
+        width: 79%;
+        padding: 13px 40px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.85);
+        border: 1px solid #d9d9d9;
+        font-size: 0.95rem;
+        color: #0d1b4b;
+        transition: 0.25s;
+    }
+
+    .auth-input:focus, select.auth-input:focus {
+        border-color: #1e90ff;
+        box-shadow: 0 0 5px rgba(30,144,255,0.4);
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 13px;
+        margin-top: 25px;
+        background: #1e90ff;
+        color: white;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .auth-btn:hover {
+        background: #196fcc;
+        transform: translateY(-2px);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 15px;
+        color: #eee;
+    }
+
+    .auth-footer a {
+        color: #1e90ff;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 85px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #0d1b4b;
+        opacity: 0.8;
+        font-size: 1.1rem;
+    }
+
+    .toggle-password:hover {
+        opacity: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    
+    <div class="auth-title">Créer un compte</div>
+
+    <form method="POST">
+        <div class="input-group">
+            <i class="fas fa-id-card"></i>
+            <input type="text" name="full_name" placeholder="Nom complet" class="auth-input" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" name="username" placeholder="Nom d'utilisateur" class="auth-input" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-venus-mars"></i>
+            <select name="sex" class="auth-input" style="width: 98.5%;" required>
+                <option value="">Sexe</option>
+                <option value="Homme">Homme</option>
+                <option value="Femme">Femme</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-user-shield"></i>
+            <select name="role" class="auth-input" style="width: 98.5%;" required>
+                <option value="">Rôle</option>
+                <option value="docteur">Docteur</option>
+                <option value="secretaire">Secrétaire</option>
+                <option value="admin">Administrateur</option>
+            </select>
+        </div>
+
+        <div class="input-group password-wrapper">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" placeholder="Mot de passe" class="auth-input" id="password">
+            <i class="fas fa-eye toggle-password" data-target="password"></i>
+        </div>
+
+        <div class="input-group password-wrapper">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="confirm_password" placeholder="Confirmer mot de passe" class="auth-input" id="confirm_password">
+            <i class="fas fa-eye toggle-password" data-target="confirm_password"></i>
+        </div>
+
+        <button class="auth-btn">Créer un compte</button>
+
+        <div class="auth-footer">
+            Déjà un compte ? <a href="{{ url_for('login') }}">Se connecter</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll(".toggle-password").forEach(icon => {
+    icon.addEventListener("click", () => {
+        let target = document.getElementById(icon.dataset.target);
+        
+        if (target.type === "password") {
+            target.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            target.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    });
+});
+</script>
+{% endblock %}

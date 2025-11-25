@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* GLOBAL */
+.dashboard-container {
+    display: flex;
+    height: 100vh;
+    background: #f0f3fa;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #1f2d5a;
+    color: white;
+    padding: 25px 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.25);
+}
+
+.sidebar h3 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 1.4rem;
+}
+
+.sidebar a {
+    color: white;
+    padding: 14px 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    transition: 0.25s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.15);
+    padding-left: 35px;
+}
+
+.sidebar .active {
+    background: rgba(255,255,255,0.25);
+}
+
+/* CONTENT */
+.main-content {
+    flex: 1;
+    padding: 35px 55px;
+    overflow-y: auto;
+}
+
+.dashboard-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1f2d5a;
+    margin-bottom: 25px;
+}
+
+/* CARDS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: 0.25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.stat-info h4 {
+    margin: 0;
+    color: #1f2d5a;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.stat-info p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #556;
+}
+
+/* CHARTS */
+.chart-section {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+/* TABLE */
+.table-custom {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.table-custom thead {
+    background: #1f2d5a;
+    color: white;
+}
+
+.table-custom th {
+    padding: 12px;
+}
+
+.table-custom tbody tr {
+    background: white;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-radius: 12px;
+}
+
+.table-custom td {
+    padding: 12px;
+}
+
+.table-custom tbody tr:hover {
+    background: #eef1ff;
+}
+
+/* BADGE NOTE */
+.note-badge {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #e8f2ff;
+    color: #1f2d5a;
+    font-size: 0.85rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3><i class="fas fa-user-md"></i> Medished</h3>
+
+        <a href="{{ url_for('dashboard') }}" class="active"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="{{ url_for('view_appointments') }}"><i class="fas fa-list"></i> Rendez-vous</a>
+        <a href="{{ url_for('view_patients') }}"><i class="fas fa-home"></i> Patients</a>
+        <a href="{{ url_for('search') }}"><i class="fas fa-search"></i> Recherche</a>
+        <a href="{{ url_for('vulnerable_dom') }}"><i class="fas fa-bug"></i> DOM XSS</a>
+<a href="{{ url_for('logout') }}" onclick="return confirm('Êtes-vous sûr de vouloir vous déconnecter ?');">
+    <i class="fas fa-right-from-bracket"></i> Déconnexion
+</a>  </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <h2 class="dashboard-title">Tableau de bord</h2>
+
+        <!-- STAT CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#4b7bec"><i class="fa fa-users"></i></div>
+                <div class="stat-info">
+                    <h4>{{ total_users }}</h4>
+                    <p>Patients enregistrés</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#20bf6b"><i class="fa fa-calendar-check"></i></div>
+                <div class="stat-info">
+                    <h4>{{ total_appts }}</h4>
+                    <p>Rendez-vous au total</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fd9644"><i class="fa fa-clock"></i></div>
+                <div class="stat-info">
+                    <h4>{{ today_appts }}</h4>
+                    <p>Rendez-vous aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS GRID -->
+        <div class="chart-grid">
+            <div class="chart-section">
+                <h4><i class="fa fa-chart-line"></i> RDVs sur 7 jours</h4>
+                <canvas id="chart7days" height="200"></canvas>
+            </div>
+            <div class="chart-section">
+                <h4><i class="fa fa-user"></i> Top patients par RDVs</h4>
+                <canvas id="chartTopPatients" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- LAST APPOINTMENTS TABLE -->
+        <div class="chart-section">
+            <h4><i class="fas fa-clock"></i> Derniers rendez-vous</h4>
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appts %}
+                    <tr>
+                        <td>{{ a.patient.name }}</td>
+                        <td>{{ a.date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td><span class="note-badge">{{ a.note|safe }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center py-3">Aucun RDV</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Graphique RDVs sur 7 jours
+    const labels = {{ stats_labels | tojson }};
+    const values = {{ stats_values | tojson }};
+
+    const ctx7 = document.getElementById("chart7days").getContext("2d");
+    new Chart(ctx7, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "RDVs",
+                data: values,
+                fill: true,
+                tension: 0.4,
+                borderColor: "#1f2d5a",
+                backgroundColor: "rgba(31,45,90,0.25)"
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Graphique Top Patients
+    const topLabels = {{ top_patients_labels | tojson }};
+    const topValues = {{ top_patients_values | tojson }};
+    const ctxTop = document.getElementById("chartTopPatients").getContext("2d");
+    new Chart(ctxTop, {
+        type: "bar",
+        data: {
+            labels: topLabels,
+            datasets: [{
+                label: "Nombre de RDVs",
+                data: topValues,
+                backgroundColor: "rgba(79, 167, 255, 0.7)",
+                borderColor: "rgba(79, 167, 255, 1)",
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+});
+</script>
+
+{% endblock %}

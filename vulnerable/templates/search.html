@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Recherche{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* GLOBAL LAYOUT */
+.dashboard-container {
+    display: flex;
+    height: 100vh;
+    background: #f3f6fc;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #1f2d5a;
+    color: white;
+    padding: 25px 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+}
+
+.sidebar h3 {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 30px;
+    font-size: 1.4rem;
+}
+
+.sidebar a {
+    color: white;
+    padding: 14px 25px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    transition: 0.25s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.15);
+    padding-left: 35px;
+}
+
+.sidebar .active {
+    background: rgba(255,255,255,0.25);
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 35px 55px;
+    overflow-y: auto;
+}
+
+/* TITRE */
+.main-content h2 {
+    color: #1f2d5a;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* FORMULAIRE & RESULTATS */
+form input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+form button {
+    background-color: #1f2d5a;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.search-results {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    margin-top: 15px;
+}
+
+.search-results li {
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.search-results li:hover {
+    background-color: #eef2ff;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade {
+    animation: fadeIn 0.7s ease-out;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3><i class="fas fa-user-md"></i> Medished</h3>
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="{{ url_for('view_appointments') }}"><i class="fas fa-list"></i> Rendez-vous</a>
+        <a href="{{ url_for('view_patients') }}"><i class="fas fa-users"></i> Patients</a>
+        <a href="{{ url_for('search') }}" class="active"><i class="fas fa-search"></i> Recherche</a>
+        <a href="{{ url_for('vulnerable_dom') }}"><i class="fas fa-bug"></i> DOM XSS</a>
+<a href="{{ url_for('logout') }}" onclick="return confirm('Êtes-vous sûr de vouloir vous déconnecter ?');">
+    <i class="fas fa-right-from-bracket"></i> Déconnexion
+</a>     </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="main-content fade">
+        <h2>Recherche</h2>
+        <form method="get">
+            <input name="q" class="form-control" value="{{ q }}" placeholder="Entrez un nom de patient...">
+            <button type="submit"><i class="fas fa-search"></i> Rechercher</button>
+        </form>
+
+        <div class="search-results">
+            <p>Résultats pour : {{ q|safe }}</p>
+            <ul>
+                {% for r in results %}
+                    <li>{{ r.patient_name }} - {{ r.date }}</li>
+                {% else %}
+                    <li>Aucun résultat</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

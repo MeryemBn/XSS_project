@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo DOM XSS (Sécurisé)</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1CmYBtsz6ujjO0I+1TBRwrR1xZyukp+4YkYlDkq1e2x6D/UPf0rZk+PdxDW1nD3u7F+hfFbdT+PMy91b7k+Vg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+/* GLOBAL LAYOUT */
+ body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            background-color: #f5f7fb;
+        }
+        .container {
+            width: 80%;
+            margin: 50px auto;
+        }
+.dashboard-container {
+    display: flex;
+    height: 100vh;
+    background: #f3f6fc;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #1f2d5a;
+    color: white;
+    padding: 25px 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+}
+
+.sidebar h3 {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 30px;
+    font-size: 1.4rem;
+}
+
+.sidebar a {
+    color: white;
+    padding: 14px 25px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    transition: 0.25s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.15);
+    padding-left: 35px;
+}
+
+.sidebar .active {
+    background: rgba(255,255,255,0.25);
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 35px 55px;
+    overflow-y: auto;
+}
+
+/* TITRE */
+.main-content h2 {
+    color: #1f2d5a;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* ZONE DE PREVIEW */
+#preview {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    margin-top: 15px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade {
+    animation: fadeIn 0.7s ease-out;
+}
+</style>
+
+</head>
+<body>
+<div class="dashboard-container">
+
+    <div class="sidebar">
+        <h3><i class="fas fa-user-md"></i> Medished</h3>
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="{{ url_for('view_appointments') }}"><i class="fas fa-list"></i> Rendez-vous</a>
+        <a href="{{ url_for('view_patients') }}"><i class="fas fa-users"></i> Patients</a>
+        <a href="{{ url_for('search') }}"><i class="fas fa-search"></i> Recherche</a>
+        <a href="{{ url_for('vulnerable_dom') }}" class="active"><i class="fas fa-bug"></i> DOM XSS</a>
+        <a href="{{ url_for('logout') }}" onclick="return confirm('Êtes-vous sûr de vouloir vous déconnecter ?');">
+    <i class="fas fa-right-from-bracket"></i> Déconnexion
+</a>  </div>
+
+    <div class="main-content fade">
+        <h2>Demo DOM-based XSS (Sécurisé)</h2>
+        <p>Ouvre cette page et modifie la partie après le <code>#</code> dans l'URL. Le script ci-dessous injecte le contenu dans <code>#preview</code> via textContent (SÉCURISÉ).</p>
+        <div id="preview">Zone de preview</div>
+    </div>
+
+</div>
+
+<script>
+// Fonction XSS DOM SÉCURISÉE
+function runDOMXSS() {
+    const hash = decodeURIComponent(location.hash.substring(1));   
+    // CORRECTION SÉCURITÉ : Utilisation de textContent au lieu de innerHTML
+    document.getElementById("preview").textContent = hash;
+}
+
+// 1) Exécuter APRÈS le chargement complet
+window.onload = function () {
+    runDOMXSS();
+};
+
+// 2) Réagir si l’utilisateur modifie le hash à la main
+window.addEventListener("hashchange", runDOMXSS);
+</script>
+</body>
+</html>

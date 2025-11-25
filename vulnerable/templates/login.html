@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #1a2f72; /* Bleu nuit simple */
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .auth-box {
+        width: 380px;
+        padding: 35px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.20);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.35);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        animation: fadeIn 0.8s ease;
+    }
+
+    .auth-title {
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        position: relative;
+        margin-top: 18px;
+    }
+
+    .input-group i {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        color: #0d1b4b;
+        opacity: 0.8;
+        font-size: 1rem;
+    }
+
+    .auth-input {
+         width: 75%;              /* Fix largeur */
+        padding: 13px 40px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.85);
+        border: 1px solid #d9d9d9;
+        font-size: 0.95rem;
+        color: #0d1b4b;
+        transition: 0.25s;
+    }
+
+    .auth-input:focus {
+        border-color: #1e90ff;
+        box-shadow: 0 0 5px rgba(30,144,255,0.4);
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 13px;
+        margin-top: 25px;
+        background: #1e90ff;
+        color: white;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .auth-btn:hover {
+        background: #196fcc;
+        transform: translateY(-2px);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 15px;
+        color: #eee;
+    }
+
+    .auth-footer a {
+        color: #1e90ff;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    <div class="auth-title">Connexion</div>
+
+    <form method="POST">
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" name="username" placeholder="Nom d'utilisateur" class="auth-input" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" placeholder="Mot de passe" class="auth-input" required>
+        </div>
+
+        <button class="auth-btn">Se connecter</button>
+
+        <div class="auth-footer">
+            Pas de compte ? <a href="{{ url_for('signup') }}">Créer un compte</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
